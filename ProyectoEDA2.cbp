@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="ProyectoEDA2" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="bin/Debug/ProyectoEDA2" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="bin/Release/ProyectoEDA2" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-std=c++17" />
+			<Add option="-Wall" />
+			<Add option="-Wextra" />
+		</Compiler>
+		<Unit filename="main.cpp" />
+		<Unit filename="Pedido.h" />
+		<Unit filename="Pedido.cpp" />
+		<Unit filename="TablaHash.h" />
+		<Unit filename="TablaHash.cpp" />
+		<Unit filename="MaxHeap.h" />
+		<Unit filename="MaxHeap.cpp" />
+		<Unit filename="ArbolRB.h" />
+		<Unit filename="ArbolRB.cpp" />
+		<Unit filename="Archivos.h" />
+		<Unit filename="Archivos.cpp" />
+		<Unit filename="GestorPedidos.h" />
+		<Unit filename="GestorPedidos.cpp" />
+		<Extensions>
+			<lib_finder disable_auto="1" />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>
