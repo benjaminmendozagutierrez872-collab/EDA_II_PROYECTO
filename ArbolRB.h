@@ -32,6 +32,11 @@ private:
     NodoRB* insertarBST(Pedido* p);
     void repararInsercion(NodoRB* k);
 
+    void transplantar(NodoRB* u, NodoRB* v);   // pone v en el lugar de u
+    NodoRB* buscarNodo(const Pedido* p) const;  // por la clave exacta, TNULL si no esta
+    void eliminarNodoHelper(NodoRB* z);
+    void repararEliminacion(NodoRB* x);
+
     void inordenHelper(NodoRB* n, Pedido** salida, int limite, int& k) const;
     void rangoHelper(NodoRB* n, long long desde, long long hasta, int& cantidad, long long& monto) const;
     int contarHelper(NodoRB* n) const;
@@ -46,6 +51,7 @@ public:
     ArbolRB& operator=(const ArbolRB&) = delete;
 
     void insertar(Pedido* p);                                // O(log n)
+    bool eliminar(const Pedido* p);                          // O(log n). Borra el nodo, NO el Pedido
 
     // Copia en 'salida' los primeros n pedidos en orden cronologico. Devuelve cuantos copio. O(log n + n)
     int primerosN(int n, Pedido** salida) const;

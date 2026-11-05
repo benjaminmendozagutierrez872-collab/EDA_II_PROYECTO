@@ -55,6 +55,35 @@ int main()
                      << " | Tiempo: " << fixed << setprecision(3) << ms << " ms\n";
                 break;
             }
+            case 2:
+            {
+                // Se arma una linea CSV con lo ingresado y se valida con el mismo parser del lector
+                string campo[8];
+                const char* nombre[8] = { "ID (PD-xxxxxx)", "DNI (8 digitos)", "Tipo (Normal/Express/SameDay)",
+                                          "Prioridad (1-10)", "Monto (ej: 45.50)", "Fecha (AAAA-MM-DD)",
+                                          "Hora (hh:mm:ss)", "Estado (Pendiente/EnTransito/Entregado)" };
+                string linea;
+                for (int i = 0; i < 8; i++)
+                {
+                    cout << nombre[i] << ": ";
+                    cin >> campo[i];
+                    linea += (i == 0 ? "" : ",") + campo[i];
+                }
+                Pedido datos;
+                string motivo;
+                if (!parsearLinea(linea, datos, motivo))
+                {
+                    cout << "Error: " << motivo << "\n";
+                    break;
+                }
+                double micros;
+                if (!gestor.registrar(datos, micros))
+                    cout << "Error: ya existe un pedido con id " << datos.idPedido << "\n";
+                else
+                    cout << "Pedido registrado.\n";
+                cout << "Tiempo: " << fixed << setprecision(3) << micros << " microsegundos\n";
+                break;
+            }
             case 3:
             {
                 string id;
@@ -134,6 +163,35 @@ int main()
                      << " | Tiempo promedio: " << fixed << setprecision(3) << micros << " microsegundos\n";
                 break;
             }
+            case 7:
+            {
+                string id, nuevoEstado, error;
+                cout << "ID del pedido: ";
+                cin >> id;
+                cout << "Nuevo estado (EnTransito/Entregado/Cancelado): ";
+                cin >> nuevoEstado;
+                double micros;
+                if (gestor.actualizarEstado(id, nuevoEstado, error, micros))
+                    cout << (nuevoEstado == "Cancelado" ? "Pedido cancelado y eliminado del sistema.\n"
+                                                        : "Estado actualizado a " + nuevoEstado + ".\n");
+                else
+                    cout << "Error: " << error << "\n";
+                cout << "Tiempo: " << fixed << setprecision(3) << micros << " microsegundos\n";
+                break;
+            }
+            case 8:
+            {
+                string id, error;
+                cout << "ID del pedido a cancelar: ";
+                cin >> id;
+                double micros;
+                if (gestor.cancelar(id, error, micros))
+                    cout << "Pedido cancelado y eliminado del sistema.\n";
+                else
+                    cout << "Error: " << error << "\n";
+                cout << "Tiempo: " << fixed << setprecision(3) << micros << " microsegundos\n";
+                break;
+            }
             case 9:
                 cout << "Total de pedidos: " << gestor.getTotalPedidos() << "\n";
                 cout << "Pendientes por despachar: " << gestor.getPendientes() << "\n";
@@ -141,9 +199,6 @@ int main()
                 break;
             case 99: // oculta: experimento del informe
                 gestor.mostrarDiagnostico();
-                break;
-            case 2: case 7: case 8:
-                cout << "Opcion pendiente de implementar.\n";
                 break;
             case 10:
                 if (generarCSV("datos/pedidos_pequeno.csv", 30, 2026) &&

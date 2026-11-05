@@ -47,3 +47,33 @@ Lectura: el costo del rango es O(log n + k): con k pequeno (1 dia) es casi solo 
 y crece de forma lineal con k (1 mes ~ 834 nodos, anio completo = recorrer los 10 000). Los primeros 30
 cuestan O(log n + 30) porque el in-order se corta al llegar a 30. Insertar en el arbol agrega solo
 ~2 ms a la carga frente a la etapa 4.
+
+## Etapa 6: insercion individual, actualizacion y cancelacion (pedidos_masivo.csv, 10 000 pedidos)
+Medido el 2026-11-04 (compilado con -O2). Repetir en Release para la tabla final.
+
+Promedios de la prueba de estres (opcion 99, 3 ejecuciones): son los valores mas confiables porque
+promedian miles de operaciones.
+
+| Operacion                                         | Ejecuciones (us)      | Promedio  |
+|---------------------------------------------------|-----------------------|-----------|
+| Registro individual (Hash + Arbol + Heap), 10 000 | 0.795, 0.709, 0.747   | ~0.75 us  |
+| Cancelacion (Heap + Arbol + Hash + delete), 1 000 | 0.587, 0.598, 0.595   | ~0.59 us  |
+
+Operaciones sueltas desde el menu (una sola medicion cada una, 3 ejecuciones):
+
+| Operacion (menu)                         | Rango observado | Mediana  |
+|------------------------------------------|-----------------|----------|
+| Opcion 2: registrar 1 pedido             | 0.6 - 6.3 us    | ~1.0 us  |
+| Opcion 7: Pendiente -> EnTransito        | 0.6 - 1.4 us    | ~0.8 us  |
+| Opcion 7: EnTransito -> Entregado        | 0.3 - 1.1 us    | ~0.6 us  |
+| Opcion 8: cancelar 1 pedido              | 1.1 - 24.3 us   | ~1.8 us  |
+
+Lectura: todas son O(log n) (Hash O(1) promedio + Heap y Arbol O(log n)), con n ~ 10 000 -> menos de 1 us.
+Una medicion suelta es ruidosa: la primera operacion despues de la carga es mas lenta (cache fria) y el
+reloj tiene resolucion de ~0.1 us; por eso se prefieren los promedios de la prueba de estres.
+
+Prueba de estres (opcion 99): sobre una copia, 1000 cancelaciones al azar (120 intentos rechazados por ser
+Entregado); en las 10 verificaciones (cada 100) el arbol sigue siendo RB valido, el heap cumple la
+propiedad y sus indices, y hash = arbol = total, pendientes = tamano del heap, monto = suma. Todo OK.
+Ademas, prueba aparte: insertar 5000 pedidos y eliminarlos todos en orden aleatorio, validando el arbol
+despues de cada eliminacion: 0 fallos.

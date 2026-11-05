@@ -24,6 +24,10 @@ private:
     // El heap va aparte: heapify en la carga, insertar en el registro individual.
     bool agregar(Pedido* p);
 
+    // Comprueba Arbol (RB), Heap e igualdad de cantidades y montos entre estructuras y contadores.
+    bool estructurasConsistentes(string& error) const;
+    void pruebaEstres() const; // parte de la opcion 99
+
 public:
     GestorPedidos();
     ~GestorPedidos();
@@ -32,6 +36,10 @@ public:
 
     // Opcion 1. Devuelve false si no se pudo abrir el archivo.
     bool cargarCSV(const string& ruta, int& validos, int& invalidos, int& duplicados, double& ms);
+
+    // Opcion 2. 'datos' ya validado. Crea el Pedido (new) y lo inserta en Hash, Arbol y Heap (si es Pendiente).
+    // Devuelve false si el id ya existe (no crea nada).
+    bool registrar(const Pedido& datos, double& micros);
 
     // Opcion 3. Repite la busqueda 'repeticiones' veces y deja el promedio en microsegundos.
     Pedido* buscarPedido(const string& id, int repeticiones, double& microsPromedio) const;
@@ -46,6 +54,13 @@ public:
     // Opcion 6. Fechas "AAAA-MM-DD" ya validadas. Rango cerrado: inicio 00:00:00, fin 23:59:59.
     void consultarRango(const string& fechaInicio, const string& fechaFin,
                         int& cantidad, long long& montoCentavos, double& microsPromedio) const;
+
+    // Opcion 7. Transiciones solo hacia adelante (decision 12). "Cancelado" llama a cancelar.
+    // Si no se puede, devuelve false y deja el motivo en 'error'.
+    bool actualizarEstado(const string& id, const string& nuevoEstado, string& error, double& micros);
+
+    // Opcion 8. Solo Pendiente o EnTransito. Quita de Heap, Arbol y Hash, ajusta contadores y hace delete.
+    bool cancelar(const string& id, string& error, double& micros);
 
     // Opcion 9
     int getPendientes() const { return heap.getTamano(); }

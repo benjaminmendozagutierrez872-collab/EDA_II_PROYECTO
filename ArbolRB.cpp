@@ -148,6 +148,153 @@ void ArbolRB::insertar(Pedido* p)
     repararInsercion(nuevo);
 }
 
+// ===================== ELIMINACION =====================
+
+// Igual que en clase. Si v es TNULL tambien se le asigna padre: repararEliminacion lo necesita.
+void ArbolRB::transplantar(NodoRB* u, NodoRB* v)
+{
+    if (u->padre == nullptr) raiz = v;
+    else if (u == u->padre->izq) u->padre->izq = v;
+    else u->padre->der = v;
+    v->padre = u->padre;
+}
+
+NodoRB* ArbolRB::buscarNodo(const Pedido* p) const
+{
+    NodoRB* x = raiz;
+    while (x != TNULL)
+    {
+        if (esMenor(p, x->pedido)) x = x->izq;
+        else if (esMenor(x->pedido, p)) x = x->der;
+        else return x; // ni menor ni mayor: misma clave (fechaHora, idPedido)
+    }
+    return TNULL;
+}
+
+// z = nodo a borrar. y = nodo que realmente sale de su posicion (z, o su sucesor si tiene 2 hijos).
+// x = nodo que ocupa el lugar de y. Si y era NEGRO, se perdio un negro en ese camino -> reparar desde x.
+void ArbolRB::eliminarNodoHelper(NodoRB* z)
+{
+    NodoRB* x;
+    NodoRB* y = z;
+    Color colorOriginalY = y->color;
+
+    if (z->izq == TNULL)        // 0 o 1 hijo (derecho)
+    {
+        x = z->der;
+        transplantar(z, z->der);
+    }
+    else if (z->der == TNULL)   // 1 hijo (izquierdo)
+    {
+        x = z->izq;
+        transplantar(z, z->izq);
+    }
+    else                        // 2 hijos: el sucesor (minimo del subarbol derecho) toma su lugar
+    {
+        y = minimo(z->der);
+        colorOriginalY = y->color;
+        x = y->der;
+        if (y->padre == z)
+            x->padre = y;       // por si x es TNULL
+        else
+        {
+            transplantar(y, y->der);
+            y->der = z->der;
+            y->der->padre = y;
+        }
+        transplantar(z, y);
+        y->izq = z->izq;
+        y->izq->padre = y;
+        y->color = z->color;
+    }
+    delete z; // solo el nodo
+    if (colorOriginalY == NEGRO)
+        repararEliminacion(x);
+}
+
+// x lleva un "negro extra". Casos (con s = hermano de x):
+// 1) s rojo -> rotar para que el hermano sea negro.  2) s negro con hijos negros -> s rojo, subir.
+// 3) s negro, hijo lejano negro -> rotar s (pasa al caso 4).  4) s negro, hijo lejano rojo -> rotar padre, fin.
+void ArbolRB::repararEliminacion(NodoRB* x)
+{
+    NodoRB* s;
+    while (x != raiz && x->color == NEGRO)
+    {
+        if (x == x->padre->izq)
+        {
+            s = x->padre->der;
+            if (s->color == ROJO)                                   // Caso 1
+            {
+                s->color = NEGRO;
+                x->padre->color = ROJO;
+                rotacionIzquierda(x->padre);
+                s = x->padre->der;
+            }
+            if (s->izq->color == NEGRO && s->der->color == NEGRO)  // Caso 2
+            {
+                s->color = ROJO;
+                x = x->padre;
+            }
+            else
+            {
+                if (s->der->color == NEGRO)                         // Caso 3
+                {
+                    s->izq->color = NEGRO;
+                    s->color = ROJO;
+                    rotacionDerecha(s);
+                    s = x->padre->der;
+                }
+                s->color = x->padre->color;                         // Caso 4
+                x->padre->color = NEGRO;
+                s->der->color = NEGRO;
+                rotacionIzquierda(x->padre);
+                x = raiz;
+            }
+        }
+        else // Simetrico
+        {
+            s = x->padre->izq;
+            if (s->color == ROJO)
+            {
+                s->color = NEGRO;
+                x->padre->color = ROJO;
+                rotacionDerecha(x->padre);
+                s = x->padre->izq;
+            }
+            if (s->der->color == NEGRO && s->izq->color == NEGRO)
+            {
+                s->color = ROJO;
+                x = x->padre;
+            }
+            else
+            {
+                if (s->izq->color == NEGRO)
+                {
+                    s->der->color = NEGRO;
+                    s->color = ROJO;
+                    rotacionIzquierda(s);
+                    s = x->padre->izq;
+                }
+                s->color = x->padre->color;
+                x->padre->color = NEGRO;
+                s->izq->color = NEGRO;
+                rotacionDerecha(x->padre);
+                x = raiz;
+            }
+        }
+    }
+    x->color = NEGRO;
+}
+
+bool ArbolRB::eliminar(const Pedido* p)
+{
+    NodoRB* z = buscarNodo(p);
+    if (z == TNULL)
+        return false;
+    eliminarNodoHelper(z);
+    return true;
+}
+
 // ===================== CONSULTAS =====================
 
 // In-order (izq, nodo, der) que se corta al llegar a 'limite'.
