@@ -30,7 +30,7 @@ from docx.shared import Cm, Pt, RGBColor, Inches
 
 # ===================== CONFIGURACION =====================
 CORRIDA = 2                       # que corrida del benchmark usar (1 = la primera)
-SECCION = "[SECCION]"
+SECCION = "651"
 INTEGRANTES = [("Benjamín Mendoza Gutiérrez", "20246405"),
                ("José Ariel Ramos García", "20245821")]
 FUENTE = "Calibri"
@@ -824,8 +824,23 @@ def construir(r, figs):
     inf.h1("RESPONSABILIDADES")
     inf.p(f"La TABLA {romano(inf.num_tab + 1)} detalla las responsabilidades de cada integrante del equipo.")
     inf.tabla("Responsabilidades de los integrantes", ["Integrante", "Responsabilidades"],
-              [[INTEGRANTES[0][0], "[COMPLETAR]"], [INTEGRANTES[1][0], "[COMPLETAR]"],
-               ["Ambos", "[COMPLETAR]"]],
+              [[INTEGRANTES[0][0],
+                "Diseño de la arquitectura del sistema (objeto Pedido único compartido mediante punteros y clase "
+                "GestorPedidos como dueña de la memoria). Implementación del código base: modelo Pedido, generador "
+                "y lector de archivos CSV con validación, Tabla Hash con encadenamiento y rehash, Max-Heap indexado "
+                "con heapify y Árbol Red-Black con inserción, eliminación y consulta por rango. Integración de las "
+                "nueve funcionalidades en el menú, configuración del proyecto en Code::Blocks y del repositorio en "
+                "GitHub, y desarrollo del módulo de mediciones (benchmark)."],
+               [INTEGRANTES[1][0],
+                "Revisión y mejora del código base: legibilidad, comentarios, validaciones de entrada y manejo de "
+                "casos límite. Ejecución y verificación de los escenarios de prueba con los archivos pequeño y "
+                "masivo, contraste de los resultados de la Tabla Hash, el Heap y el Árbol con lo esperado, y apoyo "
+                "en la redacción y revisión de las secciones de Resultados y Discusión del informe."],
+               ["Ambos",
+                "Análisis del enunciado y definición de las decisiones de diseño, que fueron validadas con el "
+                "docente en asesoría (estados, transiciones, cancelación y clave compuesta del árbol). Revisión "
+                "conjunta del código de cada etapa, análisis de complejidad, interpretación de las mediciones, "
+                "revisión final del informe y preparación de la sustentación."]],
               anchos_cm=[5.0, 11.0], alinear=["L", "L"], tam=10)
 
     # ---------------- RECOMENDACIONES ----------------
