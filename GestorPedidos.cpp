@@ -29,6 +29,9 @@ bool GestorPedidos::cargarCSV(const string& ruta, int& validos, int& invalidos, 
     if (pedidos == nullptr)
         return false;
 
+    Pedido** pendientes = new Pedido*[leidos > 0 ? leidos : 1]; // los que iran al heap
+    int numPendientes = 0;
+
     for (int i = 0; i < leidos; i++)
     {
         Pedido* p = pedidos[i];
@@ -37,6 +40,8 @@ bool GestorPedidos::cargarCSV(const string& ruta, int& validos, int& invalidos, 
             validos++;
             totalPedidos++;
             montoTotalCentavos += p->montoCentavos;
+            if (p->estado == "Pendiente")
+                pendientes[numPendientes++] = p;
         }
         else
         {
@@ -45,7 +50,9 @@ bool GestorPedidos::cargarCSV(const string& ruta, int& validos, int& invalidos, 
             delete p; // nadie mas lo guarda
         }
     }
-    delete[] pedidos; // solo el arreglo, los Pedido ya estan en la tabla
+    heap.construirHeapify(pendientes, numPendientes); // Floyd O(N) en vez de N inserciones
+    delete[] pendientes;
+    delete[] pedidos; // solo los arreglos, los Pedido ya estan en las estructuras
 
     auto fin = chrono::steady_clock::now();
     ms = chrono::duration<double, milli>(fin - inicio).count();
@@ -61,6 +68,21 @@ Pedido* GestorPedidos::buscarPedido(const string& id, int repeticiones, double& 
     auto fin = chrono::steady_clock::now();
     microsPromedio = chrono::duration<double, micro>(fin - inicio).count() / repeticiones;
     return encontrado;
+}
+
+int GestorPedidos::despachar(int n, Pedido** lote, double& micros)
+{
+    int despachados = 0;
+    auto inicio = chrono::steady_clock::now();
+    while (despachados < n && !heap.estaVacio())
+    {
+        Pedido* p = heap.extraerMax(); // sale del heap (indiceHeap = -1), sigue en Hash y Arbol
+        p->estado = "EnTransito";
+        lote[despachados++] = p;
+    }
+    auto fin = chrono::steady_clock::now();
+    micros = chrono::duration<double, micro>(fin - inicio).count();
+    return despachados;
 }
 
 // Inserta los pedidos cargados en una tabla temporal con la funcion dada y muestra sus estadisticas.
@@ -103,4 +125,10 @@ void GestorPedidos::compararFuncionesHash() const
          << setw(14) << "Busq.(us)" << "\n";
     estadisticasCon(tabla, HASH_SUMA_ASCII, "Suma ASCII");
     estadisticasCon(tabla, HASH_POLINOMIAL, "Polinomial");
+
+    string error;
+    if (heap.verificar(error))
+        cout << "Heap (" << heap.getTamano() << " pendientes): OK\n";
+    else
+        cout << "Heap: ERROR -> " << error << "\n";
 }

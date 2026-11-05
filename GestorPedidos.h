@@ -4,6 +4,7 @@
 #include <string>
 #include "Pedido.h"
 #include "TablaHash.h"
+#include "MaxHeap.h"
 
 using namespace std;
 
@@ -13,6 +14,7 @@ class GestorPedidos
 {
 private:
     TablaHash tabla;              // busqueda por id
+    MaxHeap heap;                 // solo los Pendiente, por prioridad
     int totalPedidos;
     long long montoTotalCentavos;
 
@@ -28,7 +30,12 @@ public:
     // Opcion 3. Repite la busqueda 'repeticiones' veces y deja el promedio en microsegundos.
     Pedido* buscarPedido(const string& id, int repeticiones, double& microsPromedio) const;
 
+    // Opcion 4. Saca hasta n pedidos del heap, los pasa a EnTransito y los deja en 'lote'
+    // (arreglo de al menos n posiciones). Devuelve cuantos despacho. 'micros' = tiempo total.
+    int despachar(int n, Pedido** lote, double& micros);
+
     // Opcion 9
+    int getPendientes() const { return heap.getTamano(); }
     int getTotalPedidos() const { return totalPedidos; }
     long long getMontoTotalCentavos() const { return montoTotalCentavos; }
 

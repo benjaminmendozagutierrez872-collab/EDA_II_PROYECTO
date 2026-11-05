@@ -71,14 +71,40 @@ int main()
                      << micros << " microsegundos\n";
                 break;
             }
+            case 4:
+            {
+                int n;
+                cout << "Cantidad de pedidos a despachar: ";
+                if (!(cin >> n) || n <= 0)
+                {
+                    cin.clear();
+                    cin.ignore(10000, '\n');
+                    cout << "Cantidad invalida.\n";
+                    break;
+                }
+                int pendientes = gestor.getPendientes();
+                int aDespachar = (n < pendientes) ? n : pendientes; // no pedir mas memoria de la necesaria
+                Pedido** lote = new Pedido*[aDespachar > 0 ? aDespachar : 1];
+                double micros;
+                int despachados = gestor.despachar(aDespachar, lote, micros);
+                for (int i = 0; i < despachados; i++) // se imprime fuera de la medicion
+                    mostrarPedido(*lote[i]);
+                delete[] lote; // solo el arreglo
+                if (despachados < n)
+                    cout << "Solo habia " << despachados << " pedidos pendientes.\n";
+                cout << "Despachados: " << despachados << " | Tiempo: " << fixed << setprecision(3)
+                     << micros << " microsegundos\n";
+                break;
+            }
             case 9:
                 cout << "Total de pedidos: " << gestor.getTotalPedidos() << "\n";
+                cout << "Pendientes por despachar: " << gestor.getPendientes() << "\n";
                 cout << "Monto total: $" << centavosTexto(gestor.getMontoTotalCentavos()) << "\n";
                 break;
             case 99: // oculta: experimento del informe
                 gestor.compararFuncionesHash();
                 break;
-            case 2: case 4: case 5:
+            case 2: case 5:
             case 6: case 7: case 8:
                 cout << "Opcion pendiente de implementar.\n";
                 break;
