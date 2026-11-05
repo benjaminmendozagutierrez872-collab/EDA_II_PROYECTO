@@ -1,6 +1,5 @@
 #include <iostream>
 #include <iomanip>
-#include <chrono>
 #include "GestorPedidos.h"
 #include "Archivos.h"
 
@@ -8,6 +7,7 @@ using namespace std;
 
 int main()
 {
+    GestorPedidos gestor;
     int opcion = -1;
     while (opcion != 0)
     {
@@ -39,33 +39,47 @@ int main()
             case 0:  cout << "Hasta luego.\n"; break;
             case 1:
             {
-                // Etapa 2: solo lee y valida. Cuando exista el Gestor, los pedidos pasaran a las estructuras.
                 string ruta;
                 cout << "Ruta del archivo (ej: datos/pedidos_masivo.csv): ";
                 cin >> ruta;
 
-                int validos, invalidos;
-                auto inicio = chrono::steady_clock::now();
-                Pedido** pedidos = leerCSV(ruta, validos, invalidos);
-                auto fin = chrono::steady_clock::now();
-
-                if (pedidos == nullptr)
+                int validos, invalidos, duplicados;
+                double ms;
+                if (!gestor.cargarCSV(ruta, validos, invalidos, duplicados, ms))
                 {
                     cout << "Error: no se pudo abrir " << ruta << "\n";
                     break;
                 }
-                double ms = chrono::duration<double, milli>(fin - inicio).count();
-                cout << "Pedidos validos: " << validos << " | Lineas invalidas: " << invalidos
+                cout << "Validos: " << validos << " | Invalidos: " << invalidos
+                     << " | Duplicados: " << duplicados
                      << " | Tiempo: " << fixed << setprecision(3) << ms << " ms\n";
-
-                // Todavia no hay estructuras: liberar todo para no tener fugas
-                for (int i = 0; i < validos; i++)
-                    delete pedidos[i];
-                delete[] pedidos;
                 break;
             }
-            case 2: case 3: case 4: case 5:
-            case 6: case 7: case 8: case 9:
+            case 3:
+            {
+                string id;
+                cout << "ID del pedido (ej: PD-000001): ";
+                cin >> id;
+
+                double micros;
+                Pedido* p = gestor.buscarPedido(id, 10000, micros);
+                if (p == nullptr)
+                    cout << "Pedido no encontrado\n";
+                else
+                    mostrarPedido(*p);
+                cout << "Tiempo promedio (10000 busquedas): " << fixed << setprecision(4)
+                     << micros << " microsegundos\n";
+                break;
+            }
+            case 9:
+                cout << "Total de pedidos: " << gestor.getTotalPedidos() << "\n";
+                cout << "Monto total: $" << centavosTexto(gestor.getMontoTotalCentavos()) << "\n";
+                break;
+            case 99: // oculta: experimento del informe
+                gestor.compararFuncionesHash();
+                break;
+            case 2: case 4: case 5:
+            case 6: case 7: case 8:
                 cout << "Opcion pendiente de implementar.\n";
                 break;
             case 10:
