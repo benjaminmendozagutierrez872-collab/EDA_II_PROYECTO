@@ -36,6 +36,7 @@ public:
 
     bool verificar(string& error) const;            // propiedad de max-heap + indiceHeap correctos
     int getTamano() const { return tamano; }
+    int getCapacidad() const { return capacidad; }
     bool estaVacio() const { return tamano == 0; }
 };
 

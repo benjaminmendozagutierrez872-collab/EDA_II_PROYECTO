@@ -2,6 +2,7 @@
 #include <iomanip>
 #include "GestorPedidos.h"
 #include "Archivos.h"
+#include "Benchmark.h"
 
 using namespace std;
 
@@ -196,6 +197,9 @@ int main()
                 cout << "Total de pedidos: " << gestor.getTotalPedidos() << "\n";
                 cout << "Pendientes por despachar: " << gestor.getPendientes() << "\n";
                 cout << "Monto total: $" << centavosTexto(gestor.getMontoTotalCentavos()) << "\n";
+                break;
+            case 98: // oculta: benchmark del informe (usa sus propios Gestor, no toca este)
+                ejecutarBenchmark();
                 break;
             case 99: // oculta: experimento del informe
                 gestor.mostrarDiagnostico();

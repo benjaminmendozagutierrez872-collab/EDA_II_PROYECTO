@@ -4,3 +4,4 @@ obj/
 *.depend
 *.exe
 *.o
+datos/tmp_volumen.csv

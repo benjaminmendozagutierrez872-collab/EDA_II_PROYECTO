@@ -62,6 +62,11 @@ public:
     // Opcion 8. Solo Pendiente o EnTransito. Quita de Heap, Arbol y Hash, ajusta contadores y hace delete.
     bool cancelar(const string& id, string& error, double& micros);
 
+    // Para el benchmark (opcion 98): busqueda sin medir y capacidades para estimar memoria
+    Pedido* buscar(const string& id) const { return tabla.buscar(id); }
+    int getCapacidadHash() const { return tabla.getCapacidad(); }
+    int getCapacidadHeap() const { return heap.getCapacidad(); }
+
     // Opcion 9
     int getPendientes() const { return heap.getTamano(); }
     int getTotalPedidos() const { return totalPedidos; }

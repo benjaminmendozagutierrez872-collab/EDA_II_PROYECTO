@@ -33,6 +33,9 @@
 			<Add option="-Wall" />
 			<Add option="-Wextra" />
 		</Compiler>
+		<Linker>
+			<Add option="-static" />
+		</Linker>
 		<Unit filename="main.cpp" />
 		<Unit filename="Pedido.h" />
 		<Unit filename="Pedido.cpp" />
@@ -46,6 +49,8 @@
 		<Unit filename="Archivos.cpp" />
 		<Unit filename="GestorPedidos.h" />
 		<Unit filename="GestorPedidos.cpp" />
+		<Unit filename="Benchmark.h" />
+		<Unit filename="Benchmark.cpp" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>

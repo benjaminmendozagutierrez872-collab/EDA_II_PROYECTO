@@ -42,7 +42,8 @@ bool parsearLinea(const string& linea, Pedido& p, string& motivo)
 
     // 2. Validar cada campo
     const string& id = campo[0];
-    if (id.size() != 9 || id.substr(0, 3) != "PD-" || !esNumero(id.substr(3)))
+    // Al menos 6 digitos: PD-000001 ... PD-999999, y PD-1000000 en la prueba de volumen
+    if (id.size() < 9 || id.substr(0, 3) != "PD-" || !esNumero(id.substr(3)))
         { motivo = "id invalido (formato PD-xxxxxx): " + id; return false; }
 
     if (campo[1].size() != 8 || !esNumero(campo[1]))
