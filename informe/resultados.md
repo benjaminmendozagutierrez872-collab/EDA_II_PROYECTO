@@ -26,3 +26,24 @@ Lectura: el heapify de Floyd (O(N)) casi no cambia el tiempo de carga frente a l
 es leer y validar el archivo. Despachar 100 cuesta O(100 log n) con n ~ 7000 (log2 n ~ 13): decenas de
 microsegundos. La variacion entre ejecuciones se debe a la cache y a la resolucion del reloj, por eso se
 reporta la mediana. Tras despachar, heap.verificar() (opcion 99) devuelve OK.
+
+## Etapa 5: Arbol Red-Black (pedidos_masivo.csv, 10 000 pedidos)
+Medido el 2026-11-04 (compilado con -O2), 5 ejecuciones. Cada valor ya es un promedio interno
+(primeros 30: 1000 repeticiones; rango: 100 repeticiones). Repetir en Release para la tabla final.
+
+| Operacion                                  | k (resultado) | Ejecuciones (us)                      | Mediana   |
+|--------------------------------------------|---------------|---------------------------------------|-----------|
+| Carga masiva (CSV + Hash + Arbol + Heapify)| 10000         | 27337, 20712, 22071, 24985, 22395     | ~22.4 ms  |
+| Primeros 30 en orden (in-order con corte)  | 30            | 0.186, 0.122, 0.197, 0.123, 0.124     | ~0.12 us  |
+| Rango de 1 dia (2026-06-01)                | 24            | 0.281, 0.183, 0.334, 0.195, 0.189     | ~0.20 us  |
+| Rango de 1 mes (2026-03-01 a 2026-03-31)   | 834           | 12.2, 6.8, 7.0, 14.0, 7.2             | ~7.2 us   |
+| Rango de todo el anio (2026)               | 10000         | 212.4, 189.5, 143.2, 206.2, 192.0     | ~192 us   |
+
+Estado del arbol tras la carga: esValidoRB = SI, altura negra = 10, nodos = 10000 (= hash).
+Comprobacion del rango (opcion 99): consultarRango con poda da lo mismo que un recorrido completo sin poda
+(834 pedidos, $429399.14 en marzo).
+
+Lectura: el costo del rango es O(log n + k): con k pequeno (1 dia) es casi solo el descenso (~log n),
+y crece de forma lineal con k (1 mes ~ 834 nodos, anio completo = recorrer los 10 000). Los primeros 30
+cuestan O(log n + 30) porque el in-order se corta al llegar a 30. Insertar en el arbol agrega solo
+~2 ms a la carga frente a la etapa 4.

@@ -18,6 +18,16 @@ GestorPedidos::~GestorPedidos()
             delete actual->pedido;
 }
 
+bool GestorPedidos::agregar(Pedido* p)
+{
+    if (!tabla.insertar(p))
+        return false;
+    arbol.insertar(p);
+    totalPedidos++;
+    montoTotalCentavos += p->montoCentavos;
+    return true;
+}
+
 bool GestorPedidos::cargarCSV(const string& ruta, int& validos, int& invalidos, int& duplicados, double& ms)
 {
     validos = 0;
@@ -35,11 +45,9 @@ bool GestorPedidos::cargarCSV(const string& ruta, int& validos, int& invalidos, 
     for (int i = 0; i < leidos; i++)
     {
         Pedido* p = pedidos[i];
-        if (tabla.insertar(p))
+        if (agregar(p))
         {
             validos++;
-            totalPedidos++;
-            montoTotalCentavos += p->montoCentavos;
             if (p->estado == "Pendiente")
                 pendientes[numPendientes++] = p;
         }
@@ -85,6 +93,32 @@ int GestorPedidos::despachar(int n, Pedido** lote, double& micros)
     return despachados;
 }
 
+int GestorPedidos::primerosPorFecha(int n, Pedido** salida, double& microsPromedio) const
+{
+    const int REPETICIONES = 1000;
+    int copiados = 0;
+    auto inicio = chrono::steady_clock::now();
+    for (int r = 0; r < REPETICIONES; r++)
+        copiados = arbol.primerosN(n, salida);
+    auto fin = chrono::steady_clock::now();
+    microsPromedio = chrono::duration<double, micro>(fin - inicio).count() / REPETICIONES;
+    return copiados;
+}
+
+void GestorPedidos::consultarRango(const string& fechaInicio, const string& fechaFin,
+                                   int& cantidad, long long& montoCentavos, double& microsPromedio) const
+{
+    long long desde = convertirFechaHora(fechaInicio, "00:00:00");
+    long long hasta = convertirFechaHora(fechaFin, "23:59:59");
+
+    const int REPETICIONES = 100;
+    auto inicio = chrono::steady_clock::now();
+    for (int r = 0; r < REPETICIONES; r++)
+        arbol.consultarRango(desde, hasta, cantidad, montoCentavos);
+    auto fin = chrono::steady_clock::now();
+    microsPromedio = chrono::duration<double, micro>(fin - inicio).count() / REPETICIONES;
+}
+
 // Inserta los pedidos cargados en una tabla temporal con la funcion dada y muestra sus estadisticas.
 // Las tablas temporales solo guardan punteros: al destruirse no borran los Pedido.
 static void estadisticasCon(const TablaHash& origen, TipoHash tipo, const string& nombre)
@@ -112,7 +146,7 @@ static void estadisticasCon(const TablaHash& origen, TipoHash tipo, const string
          << setw(14) << setprecision(4) << micros << "\n";
 }
 
-void GestorPedidos::compararFuncionesHash() const
+void GestorPedidos::mostrarDiagnostico() const
 {
     if (totalPedidos == 0)
     {
@@ -131,4 +165,31 @@ void GestorPedidos::compararFuncionesHash() const
         cout << "Heap (" << heap.getTamano() << " pendientes): OK\n";
     else
         cout << "Heap: ERROR -> " << error << "\n";
+
+    // Arbol: propiedades Red-Black y misma cantidad que la hash
+    int nodos = arbol.contarNodos();
+    cout << "Arbol RB valido: " << (arbol.esValidoRB() ? "SI" : "NO")
+         << " | Altura negra: " << arbol.alturaNegra()
+         << " | Nodos: " << nodos << " (hash: " << tabla.getCantidad() << ") -> "
+         << (nodos == tabla.getCantidad() ? "OK" : "ERROR") << "\n";
+
+    // Rango de prueba: arbol con poda vs recorrido completo de la hash (sin poda)
+    long long desde = convertirFechaHora("2026-03-01", "00:00:00");
+    long long hasta = convertirFechaHora("2026-03-31", "23:59:59");
+    int cantArbol;
+    long long montoArbol;
+    arbol.consultarRango(desde, hasta, cantArbol, montoArbol);
+
+    int cantTodos = 0;
+    long long montoTodos = 0;
+    for (int i = 0; i < tabla.getCapacidad(); i++)
+        for (NodoHash* n = tabla.getBucket(i); n != nullptr; n = n->siguiente)
+            if (n->pedido->fechaHora >= desde && n->pedido->fechaHora <= hasta)
+            {
+                cantTodos++;
+                montoTodos += n->pedido->montoCentavos;
+            }
+    cout << "Rango 2026-03-01 a 2026-03-31: arbol " << cantArbol << " / $" << centavosTexto(montoArbol)
+         << " | recorrido completo " << cantTodos << " / $" << centavosTexto(montoTodos) << " -> "
+         << ((cantArbol == cantTodos && montoArbol == montoTodos) ? "OK" : "ERROR") << "\n";
 }

@@ -96,16 +96,53 @@ int main()
                      << micros << " microsegundos\n";
                 break;
             }
+            case 5:
+            {
+                Pedido* primeros[30];
+                double micros;
+                int n = gestor.primerosPorFecha(30, primeros, micros);
+                if (n == 0)
+                    cout << "No hay pedidos cargados.\n";
+                for (int i = 0; i < n; i++) // se imprime fuera de la medicion
+                    mostrarPedido(*primeros[i]);
+                cout << "Mostrados: " << n << " | Tiempo promedio: " << fixed << setprecision(3)
+                     << micros << " microsegundos\n";
+                break;
+            }
+            case 6:
+            {
+                string fechaInicio, fechaFin;
+                cout << "Fecha inicial (AAAA-MM-DD): ";
+                cin >> fechaInicio;
+                cout << "Fecha final (AAAA-MM-DD): ";
+                cin >> fechaFin;
+                if (!fechaValida(fechaInicio) || !fechaValida(fechaFin))
+                {
+                    cout << "Error: fecha invalida.\n";
+                    break;
+                }
+                if (fechaInicio > fechaFin) // con formato AAAA-MM-DD el orden de texto es el cronologico
+                {
+                    cout << "Error: la fecha inicial es posterior a la final.\n";
+                    break;
+                }
+                int cantidad;
+                long long monto;
+                double micros;
+                gestor.consultarRango(fechaInicio, fechaFin, cantidad, monto, micros);
+                cout << "Pedidos en el rango: " << cantidad << " | Monto total: $" << centavosTexto(monto)
+                     << " | Tiempo promedio: " << fixed << setprecision(3) << micros << " microsegundos\n";
+                break;
+            }
             case 9:
                 cout << "Total de pedidos: " << gestor.getTotalPedidos() << "\n";
                 cout << "Pendientes por despachar: " << gestor.getPendientes() << "\n";
                 cout << "Monto total: $" << centavosTexto(gestor.getMontoTotalCentavos()) << "\n";
                 break;
             case 99: // oculta: experimento del informe
-                gestor.compararFuncionesHash();
+                gestor.mostrarDiagnostico();
                 break;
-            case 2: case 5:
-            case 6: case 7: case 8:
+            case 2: case 7: case 8:
                 cout << "Opcion pendiente de implementar.\n";
                 break;
             case 10:
