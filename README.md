@@ -78,7 +78,4 @@ Estados validos: `Pendiente`, `EnTransito`, `Entregado`.
 | `Archivos.h/.cpp` | Lectura/validacion del CSV y generador de datos |
 | `Benchmark.h/.cpp` | Opcion 98 |
 | `datos/` | CSV de prueba (`pedidos_pequeno`, `pedidos_masivo`, `pedidos_errores`) |
-| `informe/` | Informe IEEE (`informe.docx`), resultados, guion y preguntas de sustentacion |
-| `referencia_clase/` | Codigo de clase usado como referencia de estilo (no se compila) |
-
-Para regenerar el informe: `python informe/generar_informe.py --word` (requiere `pip install python-docx matplotlib`).
+| `informe/` | Informe IEEE (`informe.docx` e `informe.pdf`) |

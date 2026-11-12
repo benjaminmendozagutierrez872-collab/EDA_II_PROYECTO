@@ -9,21 +9,18 @@
 
 using namespace std;
 
-// Benchmark (opcion 98). Reglas de la decision 16: steady_clock, sin imprimir pedidos dentro de la
-// medicion, operaciones muy rapidas repetidas y promediadas. Cada medicion se repite REPETICIONES veces
-// sobre un Gestor recien cargado y se reporta el promedio.
+// Mediciones de tiempo y memoria
 
 typedef chrono::steady_clock Reloj;
 const int REPETICIONES = 5;
 const string ARCHIVO_MASIVO = "datos/pedidos_masivo.csv";
-const string ARCHIVO_TEMPORAL = "datos/tmp_volumen.csv"; // esta en .gitignore
+const string ARCHIVO_TEMPORAL = "datos/tmp_volumen.csv";
 
 static double msDesde(Reloj::time_point inicio)
 {
     return chrono::duration<double, milli>(Reloj::now() - inicio).count();
 }
 
-// 7 -> "PD-000007" (mismo formato que el generador)
 static string idDe(int i)
 {
     ostringstream s;
@@ -31,7 +28,6 @@ static string idDe(int i)
     return s.str();
 }
 
-// Pedido nuevo (Pendiente) para medir la insercion individual. k = 0..99, ids que no existen en el CSV.
 static Pedido pedidoNuevo(int k)
 {
     Pedido p;
@@ -40,12 +36,11 @@ static Pedido pedidoNuevo(int k)
     p.nivelPrioridad = 1 + k % 10;
     p.tipoEnvio = (p.nivelPrioridad <= 3) ? "Normal" : (p.nivelPrioridad <= 7) ? "Express" : "SameDay";
     p.montoCentavos = 1000 + k;
-    p.fechaHora = 20260615100000LL + (k / 60) * 100 + (k % 60); // 2026-06-15 10:mm:ss
+    p.fechaHora = 20260615100000LL + (k / 60) * 100 + (k % 60);
     p.estado = "Pendiente";
     return p;
 }
 
-// Carga un Gestor nuevo y devuelve el tiempo de carga en ms (-1 si no se pudo abrir el archivo).
 static double cargar(GestorPedidos*& g, const string& ruta)
 {
     g = new GestorPedidos();
@@ -57,7 +52,7 @@ static double cargar(GestorPedidos*& g, const string& ruta)
     return ok ? total : -1;
 }
 
-// ===================== 1. TABLA DE OPERACIONES =====================
+// Tabla de operaciones
 
 static bool tablaOperaciones(ostringstream& out)
 {
@@ -90,19 +85,19 @@ static bool tablaOperaciones(ostringstream& out)
         int n = g->getTotalPedidos();
         double us;
 
-        // Busquedas: cada una se repite 100000 veces y se promedia
+        // Busquedas
         g->buscarPedido(idDe(1), 100000, us);       suma[1] += us / 1000;
         g->buscarPedido(idDe(n), 100000, us);       suma[2] += us / 1000;
         g->buscarPedido("PD-999999", 100000, us);   suma[3] += us / 1000;
 
-        // Consultas de solo lectura (ya repiten y promedian por dentro)
+        // Consultas
         Pedido* primeros[30];
         g->primerosPorFecha(30, primeros, us);      suma[6] += us / 1000;
         long long monto;
         g->consultarRango("2026-03-02", "2026-03-08", kSemana, monto, us);  suma[7] += us / 1000;
         g->consultarRango("2026-03-01", "2026-03-31", kMes, monto, us);     suma[8] += us / 1000;
 
-        // Insercion individual: promedio de 100 registros
+        // Insercion individual
         double totalIns = 0;
         for (int k = 0; k < 100; k++)
         {
@@ -111,11 +106,11 @@ static bool tablaOperaciones(ostringstream& out)
         }
         suma[4] += totalIns / 100 / 1000;
 
-        // Despacho de 100 (una sola llamada: es destructiva)
+        // Despacho de 100
         Pedido* lote[100];
         g->despachar(100, lote, us);                suma[5] += us / 1000;
 
-        // Elegir (fuera de la medicion) 10 Pendiente para actualizar y 10 cancelables
+        // Actualizacion y cancelacion
         string aActualizar[10], aCancelar[10];
         int na = 0, nc = 0;
         for (int i = 1; i <= n && na < 10; i++)
@@ -145,7 +140,7 @@ static bool tablaOperaciones(ostringstream& out)
         suma[9] += totalAct / 1000;
         suma[10] += totalCan / 1000;
 
-        delete g; // la destruccion no se mide
+        delete g;
     }
 
     out << "### Operaciones (pedidos_masivo.csv, promedio de " << REPETICIONES << " ejecuciones)\n\n";
@@ -161,7 +156,7 @@ static bool tablaOperaciones(ostringstream& out)
     return true;
 }
 
-// ===================== 2. EFECTO DEL VOLUMEN =====================
+// Efecto del volumen
 
 static bool tablaVolumen(ostringstream& out)
 {
@@ -180,7 +175,6 @@ static bool tablaVolumen(ostringstream& out)
         if (!generarCSV(ARCHIVO_TEMPORAL, n, 2026))
             return false;
 
-        // Ids a buscar: 10000 distintos repartidos por todo el archivo (no siempre el mismo)
         string* ids = new string[BUSQUEDAS];
         for (int j = 0; j < BUSQUEDAS; j++)
             ids[j] = idDe(1 + (int)((long long)j * 7919 % n));
@@ -226,12 +220,12 @@ static bool tablaVolumen(ostringstream& out)
             << " | " << sDesp / REPETICIONES
             << " | " << sRango / REPETICIONES << " | " << k << " |\n";
     }
-    ofstream vaciar(ARCHIVO_TEMPORAL); // deja el temporal vacio (puede pesar ~60 MB)
+    ofstream vaciar(ARCHIVO_TEMPORAL);
     out << "\nBusqueda = promedio de buscar 10000 ids distintos repartidos por el archivo.\n\n";
     return true;
 }
 
-// ===================== 3. MEMORIA ESTIMADA =====================
+// Memoria estimada
 
 static void tablaMemoria(ostringstream& out)
 {
@@ -250,7 +244,7 @@ static void tablaMemoria(ostringstream& out)
     long long bPedidos = n * (long long)sizeof(Pedido);
     long long bNodosHash = n * (long long)sizeof(NodoHash);
     long long bBuckets = capHash * (long long)sizeof(NodoHash*);
-    long long bNodosRB = (n + 1) * (long long)sizeof(NodoRB); // + centinela TNULL
+    long long bNodosRB = (n + 1) * (long long)sizeof(NodoRB);
     long long bHeap = capHeap * (long long)sizeof(Pedido*);
     long long total = bPedidos + bNodosHash + bBuckets + bNodosRB + bHeap;
 
@@ -269,7 +263,7 @@ static void tablaMemoria(ostringstream& out)
         << " No se cuenta el overhead interno de cada new (~16 bytes por bloque).\n\n";
 }
 
-// ===================== PRINCIPAL =====================
+// Principal
 
 void ejecutarBenchmark()
 {
@@ -295,7 +289,7 @@ void ejecutarBenchmark()
     tablaMemoria(out);
 
     cout << out.str();
-    ofstream archivo("informe/resultados.md", ios::app); // agrega al final, no borra lo anterior
+    ofstream archivo("informe/resultados.md", ios::app);
     if (archivo.is_open())
     {
         archivo << out.str();

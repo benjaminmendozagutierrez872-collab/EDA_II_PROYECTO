@@ -1,6 +1,6 @@
 #include "MaxHeap.h"
 
-// Desempate (decision 6): mayor prioridad; si empata, fechaHora mas antigua; si empata, menor id.
+// Compara prioridad, luego fecha y luego id
 bool MaxHeap::mayorQue(const Pedido* a, const Pedido* b)
 {
     if (a->nivelPrioridad != b->nivelPrioridad)
@@ -10,7 +10,7 @@ bool MaxHeap::mayorQue(const Pedido* a, const Pedido* b)
     return a->idPedido < b->idPedido;
 }
 
-// Intercambia dos posiciones y actualiza el indiceHeap de ambos pedidos.
+// Intercambia dos posiciones
 void MaxHeap::intercambiar(int i, int j)
 {
     Pedido* temp = arreglo[i];
@@ -20,7 +20,7 @@ void MaxHeap::intercambiar(int i, int j)
     arreglo[j]->indiceHeap = j;
 }
 
-// Sube el elemento mientras sea mayor que su padre.
+// Sube el elemento
 void MaxHeap::siftUp(int i)
 {
     while (i > 0)
@@ -33,7 +33,7 @@ void MaxHeap::siftUp(int i)
     }
 }
 
-// Baja el elemento cambiandolo por su hijo mayor, considerando solo las posiciones [0, n).
+// Baja el elemento
 void MaxHeap::siftDown(int i, int n)
 {
     while (true)
@@ -90,15 +90,14 @@ Pedido* MaxHeap::extraerMax()
     return eliminarEnIndice(0);
 }
 
-// Reemplaza la posicion i con el ultimo, reduce el tamano y reacomoda.
-// Solo uno de siftUp/siftDown hace algo: el ultimo puede ser mayor que el padre o menor que un hijo.
+// Elimina la posicion i
 Pedido* MaxHeap::eliminarEnIndice(int i)
 {
     if (i < 0 || i >= tamano)
         return nullptr;
     Pedido* sacado = arreglo[i];
     tamano--;
-    if (i != tamano) // si no era el ultimo, el ultimo ocupa su lugar
+    if (i != tamano)
     {
         arreglo[i] = arreglo[tamano];
         arreglo[i]->indiceHeap = i;
@@ -109,7 +108,7 @@ Pedido* MaxHeap::eliminarEnIndice(int i)
     return sacado;
 }
 
-// Floyd: copiar todo al final y hundir desde el ultimo padre (n/2 - 1) hasta la raiz. O(N).
+// Construye el heap (heapify)
 void MaxHeap::construirHeapify(Pedido** pedidos, int n)
 {
     asegurarCapacidad(tamano + n);
@@ -141,7 +140,6 @@ bool MaxHeap::verificar(string& error) const
     return true;
 }
 
-// Libera solo el arreglo, nunca los Pedido.
 MaxHeap::~MaxHeap()
 {
     delete[] arreglo;

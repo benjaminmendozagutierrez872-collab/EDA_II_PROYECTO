@@ -1,8 +1,8 @@
 #include "TablaHash.h"
 
-// ===================== FUNCIONES HASH =====================
+// Funciones hash
 
-// La de clase: suma ASCII. "Amor" y "Roma" (o PD-000012 y PD-000021) caen en el mismo bucket.
+// Suma ASCII
 int TablaHash::hashSumaASCII(const string& clave) const
 {
     int suma = 0;
@@ -11,8 +11,7 @@ int TablaHash::hashSumaASCII(const string& clave) const
     return suma % capacidad;
 }
 
-// Polinomial (Horner): h = h*31 + c. La posicion del caracter importa -> muchas menos colisiones.
-// Se aplica el modulo en cada paso para que no se desborde.
+// Polinomial
 int TablaHash::hashPolinomial(const string& clave) const
 {
     long long h = 0;
@@ -28,7 +27,7 @@ int TablaHash::funcionHash(const string& clave) const
     return hashPolinomial(clave);
 }
 
-// ===================== PRIMOS Y REHASH =====================
+// Primos y rehash
 
 bool TablaHash::esPrimo(int n)
 {
@@ -45,7 +44,7 @@ int TablaHash::siguientePrimo(int n)
     return n;
 }
 
-// Crea una tabla del doble (primo) y mueve cada nodo a su nuevo bucket (no crea nodos nuevos).
+// Crea una tabla mas grande y reubica los nodos
 void TablaHash::rehash()
 {
     NodoHash** vieja = tabla;
@@ -56,7 +55,7 @@ void TablaHash::rehash()
     for (int i = 0; i < capacidad; i++)
         tabla[i] = nullptr;
 
-    colisiones = 0; // se recuentan con la nueva capacidad
+    colisiones = 0;
     for (int i = 0; i < capacidadVieja; i++)
     {
         NodoHash* actual = vieja[i];
@@ -66,7 +65,7 @@ void TablaHash::rehash()
             int indice = funcionHash(actual->pedido->idPedido);
             if (tabla[indice] != nullptr)
                 colisiones++;
-            actual->siguiente = tabla[indice]; // insercion al inicio
+            actual->siguiente = tabla[indice];
             tabla[indice] = actual;
             actual = sig;
         }
@@ -74,7 +73,7 @@ void TablaHash::rehash()
     delete[] vieja;
 }
 
-// ===================== OPERACIONES =====================
+// Operaciones
 
 TablaHash::TablaHash(int capacidadInicial, TipoHash tipoHash)
 {
@@ -96,7 +95,7 @@ bool TablaHash::insertar(Pedido* p)
     if (tabla[indice] != nullptr)
         colisiones++;
     NodoHash* nuevoNodo = new NodoHash(p);
-    nuevoNodo->siguiente = tabla[indice]; // insercion al inicio de la lista
+    nuevoNodo->siguiente = tabla[indice];
     tabla[indice] = nuevoNodo;
     cantidad++;
 
@@ -129,9 +128,9 @@ bool TablaHash::eliminar(const string& id)
         {
             if (anterior == nullptr) tabla[indice] = actual->siguiente;
             else anterior->siguiente = actual->siguiente;
-            delete actual; // solo el nodo, el Pedido lo borra el Gestor
+            delete actual;
             cantidad--;
-            if (tabla[indice] != nullptr) // el bucket sigue compartido
+            if (tabla[indice] != nullptr)
                 colisiones--;
             return true;
         }
@@ -141,7 +140,7 @@ bool TablaHash::eliminar(const string& id)
     return false;
 }
 
-// ===================== ESTADISTICAS =====================
+// Estadisticas
 
 int TablaHash::bucketsUsados() const
 {
@@ -166,7 +165,6 @@ int TablaHash::cadenaMasLarga() const
     return maximo;
 }
 
-// Libera solo nodos y arreglo. No lee pedido->campo (los Pedido ya pueden estar borrados).
 TablaHash::~TablaHash()
 {
     for (int i = 0; i < capacidad; i++)

@@ -2,7 +2,6 @@
 #include <iostream>
 #include <iomanip>
 
-// true si todos los caracteres de s[desde .. desde+cant-1] son digitos
 static bool sonDigitos(const string& s, int desde, int cant)
 {
     for (int i = desde; i < desde + cant; i++)
@@ -26,7 +25,7 @@ int diasDelMes(int anio, int mes)
 
 bool fechaValida(const string& fecha)
 {
-    // Formato exacto AAAA-MM-DD
+    // Formato AAAA-MM-DD
     if (fecha.size() != 10 || fecha[4] != '-' || fecha[7] != '-')
         return false;
     if (!sonDigitos(fecha, 0, 4) || !sonDigitos(fecha, 5, 2) || !sonDigitos(fecha, 8, 2))
@@ -42,7 +41,7 @@ bool fechaValida(const string& fecha)
 
 bool horaValida(const string& hora)
 {
-    // Formato exacto hh:mm:ss
+    // Formato hh:mm:ss
     if (hora.size() != 8 || hora[2] != ':' || hora[5] != ':')
         return false;
     if (!sonDigitos(hora, 0, 2) || !sonDigitos(hora, 3, 2) || !sonDigitos(hora, 6, 2))
@@ -62,28 +61,26 @@ long long convertirFechaHora(const string& fecha, const string& hora)
     long long h    = stoi(hora.substr(0, 2));
     long long m    = stoi(hora.substr(3, 2));
     long long s    = stoi(hora.substr(6, 2));
-    // Al ordenar este numero se ordena cronologicamente
     return anio * 10000000000LL + mes * 100000000LL + dia * 1000000LL
          + h * 10000LL + m * 100LL + s;
 }
 
 string fechaTexto(long long fechaHora)
 {
-    long long fecha = fechaHora / 1000000;          // AAAAMMDD
-    string t = to_string(fecha);                    // "20260601"
+    long long fecha = fechaHora / 1000000;
+    string t = to_string(fecha);
     return t.substr(0, 4) + "-" + t.substr(4, 2) + "-" + t.substr(6, 2);
 }
 
 string horaTexto(long long fechaHora)
 {
-    long long hora = fechaHora % 1000000;           // hhmmss
-    string t = to_string(hora + 1000000).substr(1); // agrega ceros a la izquierda: "083000"
+    long long hora = fechaHora % 1000000;
+    string t = to_string(hora + 1000000).substr(1);
     return t.substr(0, 2) + ":" + t.substr(2, 2) + ":" + t.substr(4, 2);
 }
 
 bool textoACentavos(const string& texto, long long& centavos)
 {
-    // Acepta "45", "45.5" o "45.50". Se evita double para no perder precision.
     if (texto.empty() || texto.size() > 15)
         return false;
 
@@ -96,7 +93,7 @@ bool textoACentavos(const string& texto, long long& centavos)
     {
         if (c == '.')
         {
-            if (hayPunto) return false; // dos puntos
+            if (hayPunto) return false;
             hayPunto = true;
         }
         else if (c >= '0' && c <= '9')
@@ -108,7 +105,7 @@ bool textoACentavos(const string& texto, long long& centavos)
             }
             else
             {
-                if (cantDecimales == 2) return false; // mas de 2 decimales
+                if (cantDecimales == 2) return false;
                 decimales = decimales * 10 + (c - '0');
                 cantDecimales++;
             }
@@ -120,7 +117,7 @@ bool textoACentavos(const string& texto, long long& centavos)
     if (digitosEnteros == 0)
         return false;
     if (cantDecimales == 1)
-        decimales *= 10; // "45.5" -> 50 centavos
+        decimales *= 10;
 
     centavos = entero * 100 + decimales;
     return true;
@@ -128,7 +125,7 @@ bool textoACentavos(const string& texto, long long& centavos)
 
 string centavosTexto(long long centavos)
 {
-    string dec = to_string(centavos % 100 + 100).substr(1); // siempre 2 digitos
+    string dec = to_string(centavos % 100 + 100).substr(1);
     return to_string(centavos / 100) + "." + dec;
 }
 

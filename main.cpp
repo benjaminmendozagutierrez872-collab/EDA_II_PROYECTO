@@ -58,7 +58,6 @@ int main()
             }
             case 2:
             {
-                // Se arma una linea CSV con lo ingresado y se valida con el mismo parser del lector
                 string campo[8];
                 const char* nombre[8] = { "ID (PD-xxxxxx)", "DNI (8 digitos)", "Tipo (Normal/Express/SameDay)",
                                           "Prioridad (1-10)", "Monto (ej: 45.50)", "Fecha (AAAA-MM-DD)",
@@ -113,13 +112,13 @@ int main()
                     break;
                 }
                 int pendientes = gestor.getPendientes();
-                int aDespachar = (n < pendientes) ? n : pendientes; // no pedir mas memoria de la necesaria
+                int aDespachar = (n < pendientes) ? n : pendientes;
                 Pedido** lote = new Pedido*[aDespachar > 0 ? aDespachar : 1];
                 double micros;
                 int despachados = gestor.despachar(aDespachar, lote, micros);
-                for (int i = 0; i < despachados; i++) // se imprime fuera de la medicion
+                for (int i = 0; i < despachados; i++)
                     mostrarPedido(*lote[i]);
-                delete[] lote; // solo el arreglo
+                delete[] lote;
                 if (despachados < n)
                     cout << "Solo habia " << despachados << " pedidos pendientes.\n";
                 cout << "Despachados: " << despachados << " | Tiempo: " << fixed << setprecision(3)
@@ -133,7 +132,7 @@ int main()
                 int n = gestor.primerosPorFecha(30, primeros, micros);
                 if (n == 0)
                     cout << "No hay pedidos cargados.\n";
-                for (int i = 0; i < n; i++) // se imprime fuera de la medicion
+                for (int i = 0; i < n; i++)
                     mostrarPedido(*primeros[i]);
                 cout << "Mostrados: " << n << " | Tiempo promedio: " << fixed << setprecision(3)
                      << micros << " microsegundos\n";
@@ -151,7 +150,7 @@ int main()
                     cout << "Error: fecha invalida.\n";
                     break;
                 }
-                if (fechaInicio > fechaFin) // con formato AAAA-MM-DD el orden de texto es el cronologico
+                if (fechaInicio > fechaFin)
                 {
                     cout << "Error: la fecha inicial es posterior a la final.\n";
                     break;
@@ -198,10 +197,10 @@ int main()
                 cout << "Pendientes por despachar: " << gestor.getPendientes() << "\n";
                 cout << "Monto total: $" << centavosTexto(gestor.getMontoTotalCentavos()) << "\n";
                 break;
-            case 98: // oculta: benchmark del informe (usa sus propios Gestor, no toca este)
+            case 98: // benchmark
                 ejecutarBenchmark();
                 break;
-            case 99: // oculta: experimento del informe
+            case 99: // verificacion
                 gestor.mostrarDiagnostico();
                 break;
             case 10:

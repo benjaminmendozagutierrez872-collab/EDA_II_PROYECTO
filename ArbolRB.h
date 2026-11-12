@@ -3,9 +3,7 @@
 
 #include "Pedido.h"
 
-// ArbolRB: arbol Red-Black ordenado por (fechaHora, idPedido). In-order y consulta por rango con poda.
-// Basado en el codigo de clase. Usa el centinela TNULL (negro) en lugar de nullptr para las hojas.
-// Guarda Pedido*, nunca los libera.
+// Arbol Red-Black ordenado por fecha y hora
 
 enum Color { ROJO, NEGRO };
 
@@ -23,7 +21,7 @@ private:
     NodoRB* raiz;
     NodoRB* TNULL;
 
-    static bool esMenor(const Pedido* a, const Pedido* b); // clave (fechaHora, idPedido)
+    static bool esMenor(const Pedido* a, const Pedido* b);
 
     NodoRB* minimo(NodoRB* n) const;
     NodoRB* maximo(NodoRB* n) const;
@@ -32,15 +30,15 @@ private:
     NodoRB* insertarBST(Pedido* p);
     void repararInsercion(NodoRB* k);
 
-    void transplantar(NodoRB* u, NodoRB* v);   // pone v en el lugar de u
-    NodoRB* buscarNodo(const Pedido* p) const;  // por la clave exacta, TNULL si no esta
+    void transplantar(NodoRB* u, NodoRB* v);
+    NodoRB* buscarNodo(const Pedido* p) const;
     void eliminarNodoHelper(NodoRB* z);
     void repararEliminacion(NodoRB* x);
 
     void inordenHelper(NodoRB* n, Pedido** salida, int limite, int& k) const;
     void rangoHelper(NodoRB* n, long long desde, long long hasta, int& cantidad, long long& monto) const;
     int contarHelper(NodoRB* n) const;
-    int validarAlturaNegra(NodoRB* n) const;               // altura negra, o -1 si hay error
+    int validarAlturaNegra(NodoRB* n) const;
     bool verificarOrden(NodoRB* n, Pedido*& anterior) const;
     void destruirArbol(NodoRB* n);
 
@@ -50,17 +48,17 @@ public:
     ArbolRB(const ArbolRB&) = delete;
     ArbolRB& operator=(const ArbolRB&) = delete;
 
-    void insertar(Pedido* p);                                // O(log n)
-    bool eliminar(const Pedido* p);                          // O(log n). Borra el nodo, NO el Pedido
+    void insertar(Pedido* p);
+    bool eliminar(const Pedido* p);
 
-    // Copia en 'salida' los primeros n pedidos en orden cronologico. Devuelve cuantos copio. O(log n + n)
+    // Primeros n pedidos en orden cronologico
     int primerosN(int n, Pedido** salida) const;
 
-    // Rango cerrado [desde, hasta] (AAAAMMDDhhmmss). Devuelve cantidad y suma en centavos. O(log n + k)
+    // Consulta por rango de fechas
     void consultarRango(long long desde, long long hasta, int& cantidad, long long& montoCentavos) const;
 
     int contarNodos() const;
-    int alturaNegra() const;                                 // -1 si el arbol no es valido
+    int alturaNegra() const;
     bool esValidoRB() const;
 };
 
